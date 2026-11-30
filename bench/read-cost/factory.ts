@@ -1,0 +1,26 @@
+import type { Input, Result } from "./schema.generated.ts";
+import * as ts from "@pbuilder/sdk/typescript";
+import { astLibrary } from "@pbuilder/sdk/typescript";
+import { find } from "@pbuilder/sdk/commons";
+import { readFileSync } from "node:fs";
+import { tsFiles } from "../../schematics/_lib/files.ts";
+
+export default async (_input: Input): Promise<Result> => {
+  const files = tsFiles("src/domain");
+  const ms: Record<string, number> = {};
+  const time = async (label: string, fn: () => unknown) => {
+    const t = performance.now();
+    await fn();
+    ms[label] = Math.round(performance.now() - t);
+  };
+  let texts: string[] = [];
+  await time("fsRead", () => (texts = files.map((p) => readFileSync(p, "utf8"))));
+  await time("parseOnly", () => {
+    const project = new astLibrary.Project({ useInMemoryFileSystem: true });
+    texts.forEach((t, i) => project.createSourceFile(`f${i}.ts`, t).getImportDeclarations());
+  });
+  await time("sessionRead", async () => { for (const p of files) await find(p).read(); });
+  await time("findInspect", async () => { for (const p of files) await ts.find(p).inspect((a) => a.getImportDeclarations().length); });
+  await time("globInspect", async () => { for (const f of await ts.glob("src/domain/**/*.ts")) await f.inspect((a) => a.getImportDeclarations().length); });
+  return { items: [{ rule: "read-cost", severity: "warning", message: JSON.stringify({ files: files.length, ...ms }) }] };
+};

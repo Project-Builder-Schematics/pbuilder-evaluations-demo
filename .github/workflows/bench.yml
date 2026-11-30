@@ -1,0 +1,35 @@
+name: bench
+
+on:
+  workflow_dispatch:
+    inputs:
+      files:
+        description: Domain files to generate
+        default: "500"
+
+permissions:
+  contents: read
+
+jobs:
+  read-cost:
+    runs-on: ubuntu-latest
+    env:
+      BUILDER_VERSION: 0.19.16
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 25
+          cache: npm
+      - run: npm ci
+      - name: Install builder
+        run: |
+          base="https://github.com/Project-Builder-Schematics/homebrew-tap/releases/download/v${BUILDER_VERSION}"
+          asset="pbuilder_${BUILDER_VERSION}_linux_amd64.tar.gz"
+          curl -fsSL -O "$base/$asset" -O "$base/checksums.txt"
+          grep " ${asset}\$" checksums.txt | sha256sum -c -
+          tar -xzf "$asset" builder
+          sudo install builder /usr/local/bin/builder
+      - run: bench/run.sh "$FILES"
+        env:
+          FILES: ${{ inputs.files }}
