@@ -33,3 +33,9 @@ jobs:
       - run: bench/run.sh "$FILES"
         env:
           FILES: ${{ inputs.files }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pbuilder-logs-${{ inputs.files }}
+          path: ~/.pbuilder/logs/
+          if-no-files-found: warn
