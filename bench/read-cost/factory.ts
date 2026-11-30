@@ -19,6 +19,25 @@ export default async (_input: Input): Promise<Result> => {
     const project = new astLibrary.Project({ useInMemoryFileSystem: true });
     texts.forEach((t, i) => project.createSourceFile(`f${i}.ts`, t).getImportDeclarations());
   });
+  await time("parsePerFileProgram", () => {
+    texts.forEach((t, i) => {
+      const project = new astLibrary.Project({ useInMemoryFileSystem: true });
+      const sf = project.createSourceFile(`f${i}.ts`, t);
+      project.getProgram().getSyntacticDiagnostics(sf);
+      sf.getFullText();
+      sf.getFullText();
+    });
+  });
+  await time("parseSharedProgram", () => {
+    const project = new astLibrary.Project({ useInMemoryFileSystem: true });
+    const sfs = texts.map((t, i) => project.createSourceFile(`f${i}.ts`, t));
+    const program = project.getProgram();
+    sfs.forEach((sf) => program.getSyntacticDiagnostics(sf));
+  });
+  await time("parseDiagnosticsNoProgram", () => {
+    const project = new astLibrary.Project({ useInMemoryFileSystem: true });
+    texts.forEach((t, i) => (project.createSourceFile(`f${i}.ts`, t).compilerNode as unknown as { parseDiagnostics: unknown[] }).parseDiagnostics.length);
+  });
   await time("sessionRead", async () => { for (const p of files) await find(p).read(); });
   await time("findInspect", async () => { for (const p of files) await ts.find(p).inspect((a) => a.getImportDeclarations().length); });
   await time("globInspect", async () => { for (const f of await ts.glob("src/domain/**/*.ts")) await f.inspect((a) => a.getImportDeclarations().length); });
