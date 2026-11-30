@@ -1,0 +1,8 @@
+{
+  "description": "Makes requireUser the first statement of a route handler.",
+  "properties": {
+    "path": { "type": "string", "label": "Path", "description": "Route file" },
+    "handler": { "type": "string", "label": "Handler", "description": "Exported handler function" }
+  },
+  "required": ["path", "handler"]
+}

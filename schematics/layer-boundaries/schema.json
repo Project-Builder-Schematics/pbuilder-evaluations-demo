@@ -1,0 +1,4 @@
+{
+  "properties": {},
+  "description": "The domain layer must not import from application or infrastructure."
+}

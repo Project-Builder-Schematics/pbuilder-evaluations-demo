@@ -1,0 +1,4 @@
+{
+  "properties": {},
+  "description": "Every exported route handler must call requireUser before doing anything else."
+}

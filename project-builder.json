@@ -1,0 +1,38 @@
+{
+  "$schema": "./node_modules/@pbuilder/sdk/schemas/project-builder.schema.json",
+  "collections": {
+    "default": {
+      "layer-boundaries": {
+        "path": "./schematics/layer-boundaries",
+        "role": "evaluation"
+      },
+      "route-guard": {
+        "path": "./schematics/route-guard",
+        "role": "evaluation"
+      },
+      "guard-route": {
+        "path": "./schematics/guard-route"
+      }
+    }
+  },
+  "externals": {},
+  "glob": {
+    "exclude": [
+      ".git/**",
+      "node_modules/**"
+    ]
+  },
+  "settings": {
+    "autoInstall": true,
+    "conflictPolicy": "child-wins",
+    "depValidation": "dev",
+    "schematicCollections": [
+      "default"
+    ]
+  },
+  "skill": {
+    "enabled": true,
+    "path": ".claude/skills/pbuilder/SKILL.md"
+  },
+  "version": "1"
+}
