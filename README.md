@@ -45,4 +45,4 @@ Run against a generator, `validate` is a drift check: an empty plan means the co
 
 ## Versions
 
-`builder` 0.19.16, `@pbuilder/sdk` 0.23.0, Node 25.
+`builder` 0.20.1, `@pbuilder/sdk` 0.23.1, Node 25.

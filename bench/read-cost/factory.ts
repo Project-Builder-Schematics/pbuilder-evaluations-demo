@@ -3,7 +3,8 @@ import * as ts from "@pbuilder/sdk/typescript";
 import { astLibrary } from "@pbuilder/sdk/typescript";
 import { find } from "@pbuilder/sdk/commons";
 import { readFileSync } from "node:fs";
-import { tsFiles } from "../../schematics/_lib/files.ts";
+import { ROOT, tsFiles } from "../../schematics/_lib/files.ts";
+import { join } from "node:path";
 
 export default async (_input: Input): Promise<Result> => {
   const files = tsFiles("src/domain");
@@ -14,7 +15,7 @@ export default async (_input: Input): Promise<Result> => {
     ms[label] = Math.round(performance.now() - t);
   };
   let texts: string[] = [];
-  await time("fsRead", () => (texts = files.map((p) => readFileSync(p, "utf8"))));
+  await time("fsRead", () => (texts = files.map((p) => readFileSync(join(ROOT, p), "utf8"))));
   await time("parseOnly", () => {
     const project = new astLibrary.Project({ useInMemoryFileSystem: true });
     texts.forEach((t, i) => project.createSourceFile(`f${i}.ts`, t).getImportDeclarations());

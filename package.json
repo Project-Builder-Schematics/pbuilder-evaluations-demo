@@ -6,6 +6,6 @@
     "generate:types": "for f in $(find schematics -name schema.json -not -path '*/files/*'); do pbuilder-codegen \"$(dirname $f)\" || exit 1; done"
   },
   "devDependencies": {
-    "@pbuilder/sdk": "^0.23.0"
+    "@pbuilder/sdk": "^0.23.1"
   }
 }

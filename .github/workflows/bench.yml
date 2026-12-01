@@ -14,7 +14,7 @@ jobs:
   read-cost:
     runs-on: ubuntu-latest
     env:
-      BUILDER_VERSION: 0.19.16
+      BUILDER_VERSION: 0.20.1
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
