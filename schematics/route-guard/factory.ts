@@ -1,6 +1,5 @@
 import type { Input, Result } from "./schema.generated.ts";
 import * as ts from "@pbuilder/sdk/typescript";
-import { tsFiles } from "../_lib/files.ts";
 
 const GUARD_FILE = "src/infrastructure/http/guard.ts";
 const GUARD = "requireUser";
@@ -12,8 +11,9 @@ export default async (_input: Input): Promise<Result> => {
   }
 
   const items: Result["items"] = [];
-  for (const path of tsFiles("src/infrastructure/http/routes")) {
-    const handlers = await ts.find(path).inspect((ast) =>
+  for (const file of await ts.glob("src/infrastructure/http/routes/**/*.ts")) {
+    const { path } = file;
+    const handlers = await file.inspect((ast) =>
       ast.getFunctions().filter((f) => f.isExported()).map((f) => ({
         name: f.getName() ?? "default",
         line: f.getStartLineNumber(),

@@ -1,13 +1,13 @@
 import type { Input, Result } from "./schema.generated.ts";
 import * as ts from "@pbuilder/sdk/typescript";
-import { tsFiles } from "../_lib/files.ts";
 
 const OUTER = /\/(application|infrastructure)\//;
 
 export default async (_input: Input): Promise<Result> => {
   const items: Result["items"] = [];
-  for (const path of tsFiles("src/domain")) {
-    const imports = await ts.find(path).inspect((ast) =>
+  for (const file of await ts.glob("src/domain/**/*.ts")) {
+    const { path } = file;
+    const imports = await file.inspect((ast) =>
       ast.getImportDeclarations().map((d) => ({ from: d.getModuleSpecifierValue(), line: d.getStartLineNumber() })),
     );
     for (const imp of imports) {
