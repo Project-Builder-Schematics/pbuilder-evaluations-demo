@@ -1,6 +1,17 @@
 {
   "description": "Measures where an evaluation spends its time. Registered only by bench/run.sh.",
   "properties": {
-    "replica": { "type": "boolean", "label": "Replica", "description": "Also time one TypeScript program per file, the cost before sdk 0.23.1", "default": false }
+    "replica": {
+      "type": "boolean",
+      "label": "Replica",
+      "description": "Also time one TypeScript program per file, the cost before sdk 0.23.1",
+      "default": false
+    },
+    "catch": {
+      "type": "boolean",
+      "label": "Catch",
+      "description": "Skip files over the read limit (ReadTooLargeError) instead of failing the evaluation",
+      "default": true
+    }
   }
 }

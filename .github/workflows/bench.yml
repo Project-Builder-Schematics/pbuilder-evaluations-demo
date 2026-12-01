@@ -18,6 +18,13 @@ on:
         description: Also time one TypeScript program per file (slow, the pre-0.23.1 cost)
         type: boolean
         default: false
+      big:
+        description: Also write one file of about this many bytes (0 = none)
+        default: "0"
+      catch:
+        description: The probe skips files over the read limit instead of failing
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -26,7 +33,7 @@ jobs:
   read-cost:
     runs-on: ubuntu-latest
     env:
-      BUILDER_VERSION: 0.20.1
+      BUILDER_VERSION: 0.24.0
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -42,16 +49,18 @@ jobs:
           grep " ${asset}\$" checksums.txt | sha256sum -c -
           tar -xzf "$asset" builder
           sudo install builder /usr/local/bin/builder
-      - run: bench/run.sh "$FILES" "$LINES" "$MODE" "$REPLICA"
+      - run: bench/run.sh "$FILES" "$LINES" "$MODE" "$REPLICA" "$BIG" "$CATCH"
         timeout-minutes: 60
         env:
           FILES: ${{ inputs.files }}
           LINES: ${{ inputs.lines }}
           MODE: ${{ inputs.mode }}
           REPLICA: ${{ inputs.replica }}
+          BIG: ${{ inputs.big }}
+          CATCH: ${{ inputs.catch }}
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: pbuilder-logs-${{ inputs.mode }}-${{ inputs.files }}x${{ inputs.lines }}
+          name: pbuilder-logs-${{ inputs.mode }}-${{ inputs.files }}x${{ inputs.lines }}-big${{ inputs.big }}-catch${{ inputs.catch }}
           path: ~/.pbuilder/logs/
           if-no-files-found: warn
