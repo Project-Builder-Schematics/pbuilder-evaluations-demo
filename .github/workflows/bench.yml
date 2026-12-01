@@ -6,6 +6,18 @@ on:
       files:
         description: Domain files to generate
         default: "500"
+      lines:
+        description: Lines per generated file
+        default: "2"
+      mode:
+        description: probe (read-cost timings) or real (the repo's own evaluations)
+        type: choice
+        options: [probe, real]
+        default: probe
+      replica:
+        description: Also time one TypeScript program per file (slow, the pre-0.23.1 cost)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -30,12 +42,16 @@ jobs:
           grep " ${asset}\$" checksums.txt | sha256sum -c -
           tar -xzf "$asset" builder
           sudo install builder /usr/local/bin/builder
-      - run: bench/run.sh "$FILES"
+      - run: bench/run.sh "$FILES" "$LINES" "$MODE" "$REPLICA"
+        timeout-minutes: 60
         env:
           FILES: ${{ inputs.files }}
+          LINES: ${{ inputs.lines }}
+          MODE: ${{ inputs.mode }}
+          REPLICA: ${{ inputs.replica }}
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: pbuilder-logs-${{ inputs.files }}
+          name: pbuilder-logs-${{ inputs.mode }}-${{ inputs.files }}x${{ inputs.lines }}
           path: ~/.pbuilder/logs/
           if-no-files-found: warn

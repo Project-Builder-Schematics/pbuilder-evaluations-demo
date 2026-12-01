@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { ROOT, tsFiles } from "../../schematics/_lib/files.ts";
 import { join } from "node:path";
 
-export default async (_input: Input): Promise<Result> => {
+export default async (input: Input): Promise<Result> => {
   const files = tsFiles("src/domain");
   const ms: Record<string, number> = {};
   const time = async (label: string, fn: () => unknown) => {
@@ -20,7 +20,7 @@ export default async (_input: Input): Promise<Result> => {
     const project = new astLibrary.Project({ useInMemoryFileSystem: true });
     texts.forEach((t, i) => project.createSourceFile(`f${i}.ts`, t).getImportDeclarations());
   });
-  await time("parsePerFileProgram", () => {
+  if (input.replica) await time("parsePerFileProgram", () => {
     texts.forEach((t, i) => {
       const project = new astLibrary.Project({ useInMemoryFileSystem: true });
       const sf = project.createSourceFile(`f${i}.ts`, t);
