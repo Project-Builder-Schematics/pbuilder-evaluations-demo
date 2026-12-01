@@ -40,7 +40,7 @@ Run against a generator, `validate` is a drift check: an empty plan means the co
 ## Limits
 
 - Each file is parsed on its own: rules see syntax, not types resolved across files. Type-level rules belong in the type checker.
-- The SDK's glob handles do not expose the file path yet, so `schematics/_lib/files.ts` lists files with `node:fs`.
+- A file over 8 MiB cannot be read: the SDK throws `ReadTooLargeError`. Catch it to skip the file; uncaught, `builder` 0.24.1 reports a generic runner error.
 - A drift check needs an idempotent generator; `guard-route` skips handlers that already start with the guard.
 
 ## Versions
