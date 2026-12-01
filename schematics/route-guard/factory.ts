@@ -14,10 +14,11 @@ export default async (_input: Input): Promise<Result> => {
   const items: Result["items"] = [];
   for (const path of tsFiles("src/infrastructure/http/routes")) {
     const handlers = await ts.find(path).inspect((ast) =>
-      ast.getFunctions().filter((f) => f.isExported()).map((f) => {
-        const first = f.getBody()?.getChildSyntaxList()?.getChildren()[0]?.getText() ?? "";
-        return { name: f.getName() ?? "default", line: f.getStartLineNumber(), guarded: first.startsWith(`${GUARD}(`) };
-      }),
+      ast.getFunctions().filter((f) => f.isExported()).map((f) => ({
+        name: f.getName() ?? "default",
+        line: f.getStartLineNumber(),
+        guarded: f.getStatements()[0]?.getText().startsWith(`${GUARD}(`) ?? false,
+      })),
     );
     for (const h of handlers.filter((h) => !h.guarded)) {
       items.push({
